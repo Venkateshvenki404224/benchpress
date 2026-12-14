@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import urllib.request
+from pathlib import Path
 
 RAW = "https://raw.githubusercontent.com/excalidraw/excalidraw-libraries/main/libraries/{}.excalidrawlib"
 CACHE = os.environ.get("EXCALIDRAW_LIBS") or os.path.expanduser("~/.cache/excalidraw-libs")
@@ -23,18 +24,26 @@ DEFAULTS = {
 }
 
 
+def cache_path(alias):
+	root = Path(CACHE).resolve()
+	target = (root / (alias + ".excalidrawlib")).resolve()
+	if target.parent != root:
+		raise ValueError("Library must be stored directly in the configured cache")
+	return target
+
+
 def fetch(alias, source):
-	os.makedirs(CACHE, exist_ok=True)
-	target = os.path.join(CACHE, alias + ".excalidrawlib")
-	if os.path.exists(target):
+	target = cache_path(alias)
+	target.parent.mkdir(parents=True, exist_ok=True)
+	if target.exists():
 		return target
 	with urllib.request.urlopen(RAW.format(source), timeout=60) as response:
-		open(target, "wb").write(response.read())
+		target.write_bytes(response.read())
 	return target
 
 
 def items(alias):
-	data = json.load(open(os.path.join(CACHE, alias + ".excalidrawlib")))
+	data = json.loads(cache_path(alias).read_text(encoding="utf-8"))
 	return data.get("libraryItems") or [{"name": str(i), "elements": e} for i, e in enumerate(data.get("library", []))]
 
 

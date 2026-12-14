@@ -38,20 +38,21 @@ def read(path):
 
 def write(path, content):
 	path.parent.mkdir(parents=True, exist_ok=True)
-	with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False, encoding="utf-8") as file:
-		name = Path(file.name)
-		try:
+	fd, temporary = tempfile.mkstemp(dir=path.parent)
+	name = Path(temporary)
+	try:
+		with os.fdopen(fd, "w", encoding="utf-8") as file:
 			file.write(content)
 			file.flush()
 			os.fsync(file.fileno())
-			os.replace(name, path)
-			fd = os.open(path.parent, os.O_DIRECTORY)
-			try:
-				os.fsync(fd)
-			finally:
-				os.close(fd)
+		os.replace(name, path)
+		directory = os.open(path.parent, os.O_DIRECTORY)
+		try:
+			os.fsync(directory)
 		finally:
-			name.unlink(missing_ok=True)
+			os.close(directory)
+	finally:
+		name.unlink(missing_ok=True)
 
 
 def save(path, data):

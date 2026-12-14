@@ -8,6 +8,7 @@
 # y0 y1 export only the elements whose centre lies in that canvas band — one chapter of a pack.
 set -euo pipefail
 SCENE="$(realpath "$1")"; OUT="$(realpath -m "$2")"; SCALE="${3:-2}"; Y0="${4:-}"; Y1="${5:-}"
+export EXCALIDRAW_WORKSPACE="${EXCALIDRAW_WORKSPACE:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 REGION="null"; [ -n "$Y0" ] && REGION="[$Y0, $Y1]"
 HERE="$(cd "$(dirname "$0")" && pwd)/local_excalidraw"
 PORT="${EXCALIDRAW_LOCAL_PORT:-7331}"

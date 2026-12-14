@@ -12,6 +12,7 @@ Structure: the guide README's "### Part N. Title" headings are the sections; the
 heading are the pages, in order. The README itself becomes the first page, in a "Start here" section.
 """
 import json, os, re, subprocess, sys, urllib.parse
+from pathlib import Path
 
 argv = sys.argv[1:]
 cfg_path = None
@@ -25,9 +26,18 @@ if not cfg_path:
         if os.path.dirname(d) == d:
             sys.exit('guide.config.json not found (pass --config)')
         d = os.path.dirname(d)
-C = json.load(open(cfg_path))
+C = json.loads(Path(cfg_path).read_text(encoding="utf-8"))
 ROOT = os.path.abspath(os.path.join(os.path.dirname(cfg_path), C.get('root', '.')))
-G = os.path.join(ROOT, C.get('guideDir', 'docs/user-guide'))
+G = str((Path(ROOT) / C.get('guideDir', 'docs/user-guide')).resolve())
+if not Path(G).is_relative_to(Path(ROOT).resolve()):
+    sys.exit('guideDir must be in the configured project root')
+
+
+def guide_path(value):
+    path = (Path(G) / value).resolve()
+    if not path.is_relative_to(Path(G)):
+        sys.exit('Guide references a file outside the guide directory')
+    return path
 WC = C.get('wiki', {})
 SPACE_ROUTE = WC.get('spaceRoute') or sys.exit('guide.config.json: wiki.spaceRoute is required')
 START_TITLE = WC.get('startTitle', 'Welcome to the %s user guide' % C.get('product', 'product'))
@@ -47,7 +57,7 @@ def slug(s):
 
 
 def call(path, *args, data=None):
-    cmd = ['curl', '-sk', '-H', 'Authorization: token ' + TOKEN, '-H', 'Accept: application/json', URL + path, *args]
+    cmd = ['curl', '-fsS', '--max-time', '45', '-H', 'Authorization: token ' + TOKEN, '-H', 'Accept: application/json', URL + path, *args]
     out = subprocess.run(cmd, input=data, capture_output=True, text=True).stdout
     try:
         return json.loads(out)
@@ -55,7 +65,7 @@ def call(path, *args, data=None):
         sys.exit('bad response from %s: %s' % (path, out[:400]))
 
 # ---- structure from the guide home page ----
-readme = open(os.path.join(G, 'README.md')).read()
+readme = guide_path('README.md').read_text(encoding='utf-8')
 START = {'file': 'README.md', 'section': 'Start here', 'title': START_TITLE}
 sections, pages = ['Start here'], [START]
 cur = None
@@ -72,11 +82,11 @@ for line in readme.splitlines():
 
 problems = []
 for p in pages:
-    path = os.path.join(G, p['file'])
-    if not os.path.exists(path):
+    path = guide_path(p['file'])
+    if not path.is_file():
         problems.append('missing file ' + p['file'])
         continue
-    md = open(path).read()
+    md = path.read_text(encoding='utf-8')
     if 'title' not in p:
         h1 = re.search(r'^# (.+)$', md, re.M)
         p['title'] = h1.group(1).strip() if h1 else os.path.basename(p['file'])[:-3]
@@ -90,12 +100,12 @@ IMG = re.compile(r'!\[([^\]]*)\]\(([^)\s]+\.(?:png|jpg|jpeg|gif|webp))\)', re.I)
 
 
 def body_for(p, urls, collect=None):
-    md = open(os.path.join(G, p['file'])).read()
+    md = guide_path(p['file']).read_text(encoding='utf-8')
     md = re.sub(r'\A# .+\n+', '', md, count=1)          # the wiki shows the title itself
     base = os.path.dirname(os.path.join(G, p['file']))
 
     def img(m):
-        f = os.path.normpath(os.path.join(base, m.group(2)))
+        f = str(guide_path(Path(base) / m.group(2)))
         if collect is not None:
             collect.add(f)
             return m.group(0)
@@ -131,7 +141,7 @@ missing_imgs = sorted(f for f in imgs if not os.path.exists(f))
 
 def upload_images():
     """Upload every referenced image not yet in the cache (cache key: absolute path + file mtime)."""
-    urls = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
+    urls = json.loads(Path(CACHE).read_text(encoding='utf-8')) if os.path.exists(CACHE) else {}
     for f in sorted(imgs):
         if not os.path.exists(f):
             continue
@@ -145,7 +155,7 @@ def upload_images():
         if 'message' not in r:
             sys.exit('upload failed %s: %s' % (f, str(r)[:300]))
         urls[f] = urls[key] = r['message']['file_url']
-        json.dump(urls, open(CACHE, 'w'), indent=0)
+        Path(CACHE).write_text(json.dumps(urls, indent=0), encoding='utf-8')
     return urls
 
 if argv[0] == 'fix':

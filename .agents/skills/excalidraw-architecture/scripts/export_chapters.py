@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Export one PNG per chapter of an architecture pack: bands are cut at the full-width dashed
 separator lines the builder draws above each chapter; names come from the chapter pills (01, 02 …)."""
+from pathlib import Path
 import json
 import os
 import subprocess
@@ -26,7 +27,7 @@ def bands(scene):
 
 
 def main(scene_path, out_dir, scale="2"):
-	scene = json.load(open(scene_path))
+	scene = json.loads(Path(scene_path).read_text(encoding="utf-8"))
 	stem = os.path.splitext(os.path.basename(scene_path))[0]
 	os.makedirs(out_dir, exist_ok=True)
 	for label, y0, y1 in bands(scene):

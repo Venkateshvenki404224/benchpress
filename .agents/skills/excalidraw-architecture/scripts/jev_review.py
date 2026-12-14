@@ -8,6 +8,7 @@ import os
 import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 ENDPOINT = "https://api.typesafe.ai/v1/systemone"
 YES, NO = 0.7, 0.3
@@ -58,8 +59,8 @@ def main():
 		print("TYPESAFE_API_KEY is not set", file=sys.stderr)
 		return 2
 
-	state = open(args.design).read()
-	lenses = json.load(open(args.questions))
+	state = Path(args.design).read_text(encoding="utf-8")
+	lenses = json.loads(Path(args.questions).read_text(encoding="utf-8"))
 	result, all_approve = {}, True
 	try:
 		for lens, questions in lenses.items():
@@ -77,7 +78,7 @@ def main():
 			shown = f"{value:.2f}" if isinstance(value, (int, float)) else str(value)
 			print(f"  {verdict:7} {shown:>5}  {name}")
 	if args.out:
-		json.dump(result, open(args.out, "w"), indent=1)
+		Path(args.out).write_text(json.dumps(result, indent=1), encoding="utf-8")
 	return 0 if all_approve else 1
 
 

@@ -5,6 +5,7 @@ import json
 import os
 import random
 import textwrap
+from pathlib import Path
 
 random.seed(7)
 elements = []
@@ -199,7 +200,11 @@ _libraries = {}
 
 def _library_item(library, name):
 	if library not in _libraries:
-		data = json.load(open(os.path.join(LIB_DIR, library + ".excalidrawlib")))
+		root = Path(LIB_DIR).resolve()
+		path = (root / (library + ".excalidrawlib")).resolve()
+		if path.parent != root:
+			raise ValueError("Library must be stored directly in the configured cache")
+		data = json.loads(path.read_text(encoding="utf-8"))
 		items = data.get("libraryItems") or [{"name": str(i), "elements": e} for i, e in enumerate(data.get("library", []))]
 		_libraries[library] = items
 	try:
@@ -291,7 +296,6 @@ def save(path):
 		"appState": {"viewBackgroundColor": "#ffffff", "gridSize": None},
 		"files": {},
 	}
-	with open(path, "w") as handle:
-		json.dump(scene, handle, indent=1)
+	Path(path).write_text(json.dumps(scene, indent=1), encoding="utf-8")
 	x0, y0, x1, y1 = bounds()
 	print(f"{len(elements)} elements → {path}  canvas x {int(x0)}..{int(x1)}  y {int(y0)}..{int(y1)}")

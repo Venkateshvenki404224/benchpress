@@ -251,7 +251,7 @@ def measure(config, record, role, checkout, state, runtime):
 		if key == "frappe":
 			counts = re.findall(r"(?m)^Ran ([1-9][0-9]*) tests? in ", tail)
 			if counts:
-				entry["test_cases_reported"] = sum(map(int, counts))
+				entry["test_cases_reported"] = sum(int(count) for count in counts)
 			if re.search(r"(?m)^FAILED(?:\s|$)", tail):
 				entry |= {"status": "fail", "reason": "Frappe reported failing tests"}
 			elif code == 0 and not counts:
