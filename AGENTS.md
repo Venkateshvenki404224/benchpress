@@ -46,3 +46,14 @@ Route by the task:
 
 `CLAUDE.md` carries the same conventions with more detail on the compose
 topology. [`CONTRIBUTING.md`](CONTRIBUTING.md) is the full contributor guide.
+
+## Autonomous BenchPress research
+
+Read [autoresearch/program.md](autoresearch/program.md) before a research run.
+Use the pinned Shipcraft skills in `.agents/skills/`. Load the
+[Shipcraft Frappe role definitions](.agents/shipcraft/agents/) for non-trivial
+Frappe work. Use `excalidraw-architecture` for structural design, and
+`wayfinder` for open owner decisions. Use `pr-screenshots` and
+`visual-reviewer` for rendered changes, `user-guide` for operator-facing
+guidance, and `raise-pr` before publishing. Follow the research program's
+branch, evidence, review and release rules.

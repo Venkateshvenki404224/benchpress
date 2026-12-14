@@ -1,0 +1,100 @@
+{
+  "id": "2026-12-15-deploy-log-scan",
+  "timestamp": "2026-12-15T02:15:13+05:30",
+  "stage": "blocked",
+  "base": "38e17b09d0a500b359ccf7abf4cc0557dcd605e4",
+  "plan": {
+    "opportunity": "deploy-log-scan",
+    "objective": "Reduce the cost of rendering deploy history for long stored logs",
+    "hypothesis": "Skipping regex checks for ordinary log output reduces the median deploy-log replay workload time by at least 15%.",
+    "why": "Deploy and build logs can contain thousands of ordinary lines. Markers are sparse and all begin with three equals signs.",
+    "category": "performance",
+    "risk": "low",
+    "primary": "deploy-log",
+    "mode": "performance",
+    "cache": "Two warm-up batches and eleven measured batches per checkout, in the same Python environment. All fixtures are generated in process.",
+    "scope": [
+      "benchpress/deploy_pipeline.py",
+      "CHANGELOG.md"
+    ],
+    "checks": [
+      "deploy-log",
+      "deploy-log-contract",
+      "frappe"
+    ],
+    "min_improvement_pct": 15,
+    "max_regression_pct": {},
+    "visual": false,
+    "architecture": false,
+    "user_docs": false,
+    "release": false
+  },
+  "policy": "4ec02dc7799db85a7c7ba8d1b5aafbd3ae95f26efa6a3a9689c2d0b024b84def",
+  "local": true,
+  "contract_sha256": "",
+  "baseline": {
+    "deploy-log": {
+      "command": [
+        "python",
+        "/workspace/benchpress-autoresearch/autoresearch/benchmarks/deploy_log.py",
+        "/workspace/.bp-pilot/worktrees/2026-12-15-deploy-log-scan/baseline",
+        "metric"
+      ],
+      "context": {},
+      "exit_code": 0,
+      "status": "pass",
+      "median": 25.121739,
+      "p95": 25.55546,
+      "mad_pct": 1.3344020491574953,
+      "samples": [
+        24.911798,
+        25.225843,
+        25.456964,
+        25.037274,
+        24.253824,
+        25.227906,
+        24.784109,
+        25.121739,
+        25.492197,
+        25.55546,
+        24.65655
+      ],
+      "unit": "ms"
+    },
+    "deploy-log-contract": {
+      "command": [
+        "python",
+        "/workspace/benchpress-autoresearch/autoresearch/benchmarks/deploy_log.py",
+        "/workspace/.bp-pilot/worktrees/2026-12-15-deploy-log-scan/baseline",
+        "check"
+      ],
+      "context": {},
+      "exit_code": 0,
+      "status": "pass"
+    },
+    "frappe": {
+      "command": [
+        "bench",
+        "--site",
+        "bp_ar_baseline",
+        "run-tests",
+        "--app",
+        "benchpress"
+      ],
+      "context": {
+        "db": [
+          3306,
+          "bp_ar_baseline"
+        ],
+        "database_type": "mariadb",
+        "frappe": "314dec450f578db4f4cd1987b152563648b32010",
+        "vpn_management": "76e0da16a9859e7fa9df1f7a96ae4ab992137ec0"
+      },
+      "exit_code": 1,
+      "status": "fail"
+    }
+  },
+  "reason": "Baseline frappe returned fail; expected pass",
+  "lesson": "Establish a valid baseline before changing this workflow",
+  "decided_at": "2026-12-15T02:19:55+05:30"
+}

@@ -1,0 +1,11 @@
+[
+  {"title": "Research", "detail": "Feature inventory, how great help centres write, reader personas; verifier check", "phases": ["Research"]},
+  {"title": "Scope", "detail": "PM: table of contents and screenshot list", "phases": ["Scope"]},
+  {"title": "Decide", "detail": "CEO: what v1 of the guide covers, the pilot page", "phases": ["Decide"]},
+  {"title": "Pilot", "detail": "Annotation tool + one pilot page with numbered screenshots", "phases": ["Pilot"]},
+  {"title": "Persona review", "detail": "Personas read the pilot; writer revises until all accept", "phases": ["Review"]},
+  {"title": "Plan", "detail": "Style guide, page template, tickets; verifier review; owner approval", "phases": ["Plan"]},
+  {"title": "Write", "detail": "Parallel writers per topic, each with annotated screenshots", "phases": ["Design", "Build"]},
+  {"title": "QA", "detail": "Persona review of every page, fact check against the app, image check, fixes", "phases": ["QA", "Fix"]},
+  {"title": "Sign-off", "detail": "PM report, CEO sign-off", "phases": ["Demo"]}
+]

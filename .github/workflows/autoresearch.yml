@@ -1,0 +1,21 @@
+name: AutoResearch validation
+
+on:
+  pull_request:
+    branches:
+      - version-16-codex
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    name: AutoResearch engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - run: python -m unittest discover -s autoresearch/tests -v
