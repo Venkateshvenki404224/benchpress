@@ -5,8 +5,9 @@ import json
 from pathlib import Path
 
 import frappe
+from frappe.desk.doctype.sidebar.sidebar import resolve_sidebar
 from frappe.model import default_fields
-from frappe.tests import IntegrationTestCase
+from frappe.tests import IntegrationTestCase, set_user
 
 APP_NAME = "benchpress"
 MODULE_NAME = "benchpress"
@@ -289,9 +290,11 @@ class TestOnboardingFixtures(IntegrationTestCase):
 			with self.subTest(fixture=filename):
 				self.assertIn(module, onboardings)
 				self.assertEqual(frappe.db.get_value("Sidebar", sidebar["name"], "module"), module)
-				self.assertEqual(
-					frappe.db.get_value("Module Onboarding", onboardings[module], "module"), module
-				)
+				with set_user("Administrator"):
+					resolved = resolve_sidebar(sidebar["name"], frappe.session.user)
+				self.assertIsNotNone(resolved)
+				self.assertFalse(resolved.computed)
+				self.assertEqual(resolved.module_onboarding, onboardings[module])
 
 	def test_sidebar_links_resolve(self):
 		"""A sidebar item whose target is missing renders a dead row."""
