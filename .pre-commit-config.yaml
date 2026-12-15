@@ -1,4 +1,4 @@
-exclude: 'node_modules|.git'
+exclude: 'node_modules|.git|^\.agents/skills/(excalidraw-architecture/scripts|user-guide/(tools|workflows))/'
 default_stages: [pre-commit]
 fail_fast: false
 

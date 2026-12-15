@@ -4,6 +4,7 @@
 """Without the site-config key an install serves no marketing page, and `/login` is Frappe's."""
 
 from contextlib import contextmanager, suppress
+from re import findall
 from unittest.mock import patch
 
 import frappe
@@ -35,7 +36,7 @@ PUBLIC_ROUTES = (
 EMAIL = "gate@example.com"
 
 # Structure only Frappe's own login card renders. The branded template carries none of it.
-FRAMEWORK_MARKERS = ("page-card-actions", "app-logo", "es-line-email")
+FRAMEWORK_MARKERS = ("page-card-actions", "app-logo", '<use href="#icon-eye">')
 # Anchored on the attribute, and never on `/assets/benchpress/` wholesale: the `app_logo_url` hook
 # is app-wide, and Frappe's own page serialises the whole build manifest into `frappe.boot`, so
 # both the logo and every bundle path are on the framework page too.
@@ -52,15 +53,19 @@ FLOW_MARKERS = (
 	'id="login_password"',
 	'id="forgot_email"',
 	'id="login_with_email_link_email"',
-	'class="form-signin form-login"',
-	'class="form-signin form-forgot hide"',
-	'class="form-signin form-login-with-email-link hide"',
 	"btn-login-option",
 	"btn-login-with-email-link",
 	"for-signup",
 	"form-signup",
 	"btn-signup",
 	"login.bind_events",
+)
+
+
+FLOW_FORMS = (
+	{"form-signin", "form-login"},
+	{"form-signin", "form-forgot", "hide"},
+	{"form-signin", "form-login-with-email-link", "hide"},
 )
 
 
@@ -218,4 +223,9 @@ class TestLoginPageFlag(PublicSiteRenderCase):
 	def test_the_login_flow_is_whole_in_both_states(self):
 		for enabled in (True, False):
 			with self.subTest(public_site=enabled):
-				self.assert_markers(self.login_html(enabled), present=FLOW_MARKERS)
+				html = self.login_html(enabled)
+				self.assert_markers(html, present=FLOW_MARKERS)
+				forms = [set(classes.split()) for classes in findall(r'<form\b[^>]*\bclass="([^"]*)"', html)]
+				for required in FLOW_FORMS:
+					with self.subTest(required=sorted(required)):
+						self.assertTrue(any(required <= classes for classes in forms))

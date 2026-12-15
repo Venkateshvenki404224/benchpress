@@ -1,0 +1,47 @@
+[
+  {
+    "id": "deploy-log-scan",
+    "title": "Reduce deploy log replay work",
+    "problem": "Log replay calls three marker parsers for ordinary output lines. Long dependency installation logs contain many such lines.",
+    "category": "performance",
+    "evidence": "benchpress/deploy_pipeline.py:110 and benchpress/run_history.py. Every recognized marker begins with === after whitespace is stripped.",
+    "files": ["benchpress/deploy_pipeline.py", "benchpress/tests/test_deploy_pipeline.py", "benchpress/run_history.py"],
+    "benefit_detail": "Less Python work when reading stored deploy history while preserving marker and legacy behavior.",
+    "hypothesis": "Skipping regex checks for non-marker lines reduces deploy-log replay time by at least 15% on a representative mixed synthetic log.",
+    "evaluation_method": "Run deploy-log timings and contract checks against baseline and candidate, plus the Frappe regression suite.",
+    "risk": "low",
+    "dependencies": ["Python with Frappe v16", "Two isolated Frappe test sites"],
+    "status": "ready",
+    "impact": 4, "benefit": 4, "reliability": 1, "confidence": 5, "evaluation": 5, "effort": 1
+  },
+  {
+    "id": "collector-empty-poll",
+    "title": "Distinguish empty stats polls from failed polls",
+    "problem": "GitHub issue #435 reports that zero polled Running benches looks like a broken filter.",
+    "category": "reliability",
+    "evidence": "https://github.com/Venkateshvenki404224/benchpress/issues/435 and benchpress/stats_collector.py.",
+    "files": ["benchpress/stats_collector.py", "benchpress/tests/test_stats_collector.py"],
+    "benefit_detail": "Operators can distinguish an expected idle host from a collector failure.",
+    "hypothesis": "Explicitly reporting the poll outcome distinguishes idle hosts from failure with no additional Docker requests.",
+    "evaluation_method": "Freeze contract fixtures for no Running instances and a collector failure. Verify existing tests and operator-visible behavior.",
+    "risk": "medium",
+    "dependencies": ["Agree on the observable diagnostic surface", "Frappe developer test sites"],
+    "status": "deferred",
+    "impact": 4, "benefit": 3, "reliability": 4, "confidence": 3, "evaluation": 3, "effort": 2
+  },
+  {
+    "id": "diagnostics-schedule",
+    "title": "Assess scheduled diagnostics for development hosts",
+    "problem": "GitHub issue #434 notes that the existing diagnostics run on demand.",
+    "category": "product",
+    "evidence": "https://github.com/Venkateshvenki404224/benchpress/issues/434 and benchpress/diagnostics.py plus benchpress/hooks.py.",
+    "files": ["benchpress/diagnostics.py", "benchpress/hooks.py", "benchpress/tests/test_diagnostics.py"],
+    "benefit_detail": "Surface sustained development host failures earlier.",
+    "hypothesis": "A bounded diagnostic job can surface a persistent failure without noisy repeated alerts.",
+    "evaluation_method": "Decide on cadence, notification ownership and safe Docker checks first. Validate with controlled development outages.",
+    "risk": "high",
+    "dependencies": ["Owner decision on notifications and scheduling", "Isolated Docker control-plane fixture"],
+    "status": "deferred",
+    "impact": 3, "benefit": 3, "reliability": 4, "confidence": 2, "evaluation": 2, "effort": 5
+  }
+]

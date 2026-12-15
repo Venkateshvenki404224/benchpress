@@ -1,0 +1,22 @@
+{
+  "product": "Acme POS",
+  "root": ".",
+  "baseUrl": "http://localhost:8000",
+  "home": "/app",
+  "login": { "type": "frappe" },
+  "passwordEnv": "DEMO_PASSWORD",
+  "passwordFile": "env/.demo.env",
+  "playwrightModule": "qa/e2e/node_modules/playwright",
+  "guideDir": "docs/user-guide",
+  "imagesDir": "docs/images",
+  "specsDir": "qa/e2e/docshots/specs",
+  "planFile": "docs/guide-project/40-plan.md",
+  "accent": "#C2185B",
+  "maxMarkers": 5,
+  "bannedWords": ["Frappe", "ERPNext", "Desk", "doctype", "API", "backend", "database", "server", "JSON", "URL", "AI", "artificial intelligence", "smart", "intelligent", "simply", "just"],
+  "comingSoonPages": ["13-help/what-this-version-does-not-do.md"],
+  "nonTaskPatterns": ["(^|/)README\\.md$", "(^|/)your-day[^/]*\\.md$", "^(11-reference|12-setup|13-help)/"],
+  "phoneAllowedPrefix": "99999",
+  "inventedLine": "are invented",
+  "wiki": { "spaceRoute": "acme-pos", "startTitle": "Welcome to the Acme POS user guide", "changeRequestTitle": "Acme POS user guide", "imagePrefix": "acme" }
+}

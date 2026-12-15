@@ -1,0 +1,15 @@
+{
+  "repository": "Venkateshvenki404224/benchpress",
+  "branch": "version-16-codex",
+  "memory_branch": "autoresearch-memory",
+  "timezone": "Asia/Kolkata",
+  "max_experiments_per_day": 1,
+  "release_prefix": "v0.1.1-codex",
+  "checks": {
+    "deploy-log": {"kind": "metric", "budget": 60, "unit": "ms", "harness": "deploy_log.py"},
+    "deploy-log-contract": {"kind": "check", "budget": 40, "harness": "deploy_log.py"},
+    "frappe": {"kind": "check", "budget": 720},
+    "frontend": {"kind": "check", "budget": 180},
+    "docs": {"kind": "check", "budget": 120}
+  }
+}

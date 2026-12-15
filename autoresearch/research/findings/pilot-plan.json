@@ -1,0 +1,19 @@
+{
+  "opportunity": "deploy-log-scan",
+  "objective": "Reduce the cost of rendering deploy history for long stored logs",
+  "hypothesis": "Skipping regex checks for ordinary log output reduces the median deploy-log replay workload time by at least 15%.",
+  "why": "Deploy and build logs can contain thousands of ordinary lines. Markers are sparse and all begin with three equals signs.",
+  "category": "performance",
+  "risk": "low",
+  "primary": "deploy-log",
+  "mode": "performance",
+  "cache": "Two warm-up batches and eleven measured batches per checkout, in the same Python environment. All fixtures are generated in process.",
+  "scope": ["benchpress/deploy_pipeline.py", "CHANGELOG.md"],
+  "checks": ["deploy-log", "deploy-log-contract", "frappe"],
+  "min_improvement_pct": 15,
+  "max_regression_pct": {},
+  "visual": false,
+  "architecture": false,
+  "user_docs": false,
+  "release": false
+}

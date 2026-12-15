@@ -5,8 +5,9 @@ import json
 from pathlib import Path
 
 import frappe
+from frappe.desk.doctype.sidebar.sidebar import resolve_sidebar
 from frappe.model import default_fields
-from frappe.tests import IntegrationTestCase
+from frappe.tests import IntegrationTestCase, set_user
 
 APP_NAME = "benchpress"
 MODULE_NAME = "benchpress"
@@ -33,16 +34,6 @@ def load_fixtures(folder_name):
 	"""Return (filename, parsed json) for every fixture under benchpress/<folder_name>/."""
 	folder = Path(frappe.get_app_path(APP_NAME), MODULE_NAME, folder_name)
 	return [(path.name, json.loads(path.read_text())) for path in sorted(folder.glob("*/*.json"))]
-
-
-def load_app_fixtures(folder_name):
-	"""Return (filename, parsed json) for every fixture in the flat app-level benchpress/<folder_name>/.
-
-	`workspace_sidebar` is one of sync.py's `app_level_folders`, so it sits beside the module rather
-	than inside it and holds one file per record instead of a folder per record.
-	"""
-	folder = Path(frappe.get_app_path(APP_NAME), folder_name)
-	return [(path.name, json.loads(path.read_text())) for path in sorted(folder.glob("*.json"))]
 
 
 def card_break_groups(links):
@@ -110,9 +101,10 @@ class TestWorkspaceFixtures(IntegrationTestCase):
 		"""bench migrate skips a fixture whose `modified` is not newer than the DB row."""
 		for filename, workspace in self.workspaces:
 			with self.subTest(fixture=filename):
+				stored_content = frappe.db.get_value("Workspace", workspace["name"], "content")
 				self.assertEqual(
-					frappe.db.get_value("Workspace", workspace["name"], "content"),
-					workspace["content"],
+					json.loads(stored_content) if stored_content else stored_content,
+					json.loads(workspace["content"]),
 					f"{filename}: disk content differs from the synced Workspace — bump `modified`",
 				)
 		for doctype, filename, widget in self.widgets:
@@ -237,7 +229,7 @@ class TestOnboardingFixtures(IntegrationTestCase):
 		super().setUpClass()
 		cls.steps = load_fixtures("onboarding_step")
 		cls.onboardings = load_fixtures("module_onboarding")
-		cls.sidebars = load_app_fixtures("workspace_sidebar")
+		cls.sidebars = load_fixtures("sidebar")
 
 	@property
 	def steps_by_name(self):
@@ -291,17 +283,18 @@ class TestOnboardingFixtures(IntegrationTestCase):
 				self.assertEqual(onboarding["module"], MODULE_LABEL, f"{filename}: wrong module")
 
 	def test_sidebar_onboarding_is_shipped_and_synced(self):
-		"""An empty `module_onboarding` on the DB row means a stale `modified` skipped the import."""
-		shipped = {onboarding["name"] for _filename, onboarding in self.onboardings}
+		self.assertTrue(self.sidebars, "No BenchPress Sidebar fixtures were found")
+		onboardings = {onboarding["module"]: onboarding["name"] for _, onboarding in self.onboardings}
 		for filename, sidebar in self.sidebars:
-			named = sidebar.get("module_onboarding")
+			module = sidebar["module"]
 			with self.subTest(fixture=filename):
-				self.assertIn(named, shipped, f"{filename}: no Module Onboarding {named!r}")
-				self.assertEqual(
-					frappe.db.get_value("Workspace Sidebar", sidebar["name"], "module_onboarding"),
-					named,
-					f"{filename}: the synced sidebar does not name it — bump `modified`",
-				)
+				self.assertIn(module, onboardings)
+				self.assertEqual(frappe.db.get_value("Sidebar", sidebar["name"], "module"), module)
+				with set_user("Administrator"):
+					resolved = resolve_sidebar(sidebar["name"], frappe.session.user)
+				self.assertIsNotNone(resolved)
+				self.assertFalse(resolved.computed)
+				self.assertEqual(resolved.module_onboarding, onboardings[module])
 
 	def test_sidebar_links_resolve(self):
 		"""A sidebar item whose target is missing renders a dead row."""

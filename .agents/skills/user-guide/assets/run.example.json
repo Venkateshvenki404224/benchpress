@@ -1,0 +1,154 @@
+{
+  "_comment": "Example run file for the user-guide skill (generalised from a hospital app's guide). Replace every value. Keys: references/config.md.",
+  "slug": "acme-guide",
+  "product": "Acme POS",
+  "mode": "feature",
+  "root": "/path/to/acme-pos",
+  "docs": "docs/guide-project",
+  "guide_dir": "docs/user-guide",
+  "images_dir": "docs/images",
+  "today": "YYYY-MM-DD",
+  "brief": "The owner's request, verbatim.",
+  "brief_files": [],
+  "context": "Acme POS is a point-of-sale web app (stack, versions). THIS RUN WRITES DOCUMENTATION, NOT CODE: a complete end-user guide for a client who buys the app. Readers are NON-TECHNICAL staff (cashier, store manager, stock clerk, owner) and the client's admin. Every task is step by step with real screenshots carrying numbered markers.\nWHAT EXISTS (document what really works; check it in the running app): <screens per role>. Built but with open defects: <...>. Planned only, do not document as working: <...>.\nReferences: <product docs, plan, demo notes>. Demo data is invented.",
+  "environment": "- App: http://localhost:8000 ; sign-in /login. Health: curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/login -> 200.\n- Demo users: cashier, manager, stockclerk, owner. Shared password in env var DEMO_PASSWORD from <root>/env/.demo.env: read it from the environment; never print or write it.\n- Browser: Playwright from <root>/qa/e2e/. Desktop 1366x768, phone 390x844.\n- Demo reset: <root>/scripts/reset-demo.sh. ONLY the screenshots role resets. Nobody edits app code or touches git.",
+  "rules": [
+    "Brand: say the product (or the clinic's own name). Never framework names, doctype, API, or any developer word in the guide. Never call a rule-based feature 'AI'.",
+    "Plain English for non-technical readers: short sentences, one action per step, the exact words shown on the button in bold, no jargon; explain any unavoidable term the first time.",
+    "Every screenshot is real (taken from the running app with the demo data), annotated with numbered markers that match the numbered text. No mock-ups, no invented screens.",
+    "Document only what works today. Planned or unfinished features are left out or clearly marked 'Coming soon' as the CEO decides.",
+    "No password, token, real phone number or real person in any page or image. Demo data only.",
+    "Do not change the app, its data model or git. Writers may create their own invented test records for steps that change data; only the screenshots role resets the demo."
+  ],
+  "ui": true,
+  "viewport": "1366x768 (owner phone screens 390x844)",
+  "browser": "Playwright from <root>/qa/e2e/",
+  "gate_role": "shots",
+  "fix_rounds": 1,
+  "signoff": true,
+  "verify_research": "once",
+  "research": [
+    {
+      "key": "inventory",
+      "title": "Feature and screen inventory of the whole app",
+      "task": "List every user-facing screen, route, button group, dialog, print and setting in the app, per role, by reading the frontend routes and pages and the backend methods, prints and settings and by opening the running app as each demo user. Mark each item WORKS / PARTIAL / NOT BUILT, with path:line evidence.",
+      "out": "research/01-feature-inventory.md"
+    },
+    {
+      "key": "doc-patterns",
+      "title": "How the best product user guides are written",
+      "task": "Study 6-8 well-regarded end-user help centres and style guides (e.g. Google developer and Microsoft Writing Style Guide for UI steps, Zoho, Freshdesk/Freshworks, a SaaS in the client's own industry, Shopify Help Center, Notion Help, Diataxis). Extract the patterns: page anatomy, how steps and UI words are written, how screenshots are annotated (numbered callouts, highlight boxes), tone for non-technical readers, troubleshooting and FAQ blocks. Give URLs.",
+      "out": "research/02-doc-patterns.md"
+    },
+    {
+      "key": "personas",
+      "title": "Reader personas at the client",
+      "task": "Define reader personas for <the client organisation>: <roles>. For each: background, computer and language comfort, device, what they need from the guide, what confuses them, and a 4-5 question comprehension test with a pass mark. Use these persona keys as headings: cashier, manager, stockclerk, owner, admin.",
+      "out": "research/03-reader-personas.md"
+    }
+  ],
+  "roles": {
+    "pm": {
+      "label": "PM",
+      "name": "Project Manager",
+      "model": "fable",
+      "desc": "Project Manager: you lead the documentation project: the feature inventory becomes a table of contents, a screenshot list and tickets; you write the build report."
+    },
+    "ceo": {
+      "label": "CEO",
+      "name": "CEO",
+      "model": "opus",
+      "desc": "CEO: you think as the client that bought the product and as the company selling it. You decide what the guide covers in v1, what is left out or marked Coming soon, and you sign off the guide."
+    },
+    "ver": {
+      "label": "Verifier",
+      "name": "Verifier",
+      "model": "opus",
+      "desc": "Adversarial verifier: you check that every step and screenshot matches the real app, that numbers on images match the text, and that nothing undocumented or false is claimed."
+    },
+    "res": {
+      "label": "Research",
+      "name": "Researchers",
+      "model": "sonnet",
+      "desc": "Research sub-agent working for the project manager."
+    },
+    "persona": {
+      "label": "Persona",
+      "name": "Reader personas",
+      "model": "sonnet",
+      "desc": "A non-technical staff member at the client, reading the guide."
+    },
+    "shots": {
+      "label": "Screenshots",
+      "name": "Screenshot engineer",
+      "model": "sonnet",
+      "builder": true,
+      "desc": "Screenshot engineer (shots): you own the annotation tool (qa/e2e/docshots/), the demo state (only you may reset) and the image checks. Screenshots are real, 1366x768, with numbered markers and highlight boxes drawn on the exact elements."
+    },
+    "tw1": {
+      "label": "Writer 1",
+      "name": "Technical writer 1",
+      "model": "sonnet",
+      "builder": true,
+      "desc": "Technical writer 1: you write the guide pages the plan gives you, in the accepted pilot pattern, with your own annotated screenshots taken through the docshots tool."
+    },
+    "tw2": {
+      "label": "Writer 2",
+      "name": "Technical writer 2",
+      "model": "sonnet",
+      "builder": true,
+      "desc": "Technical writer 2: you write the guide pages the plan gives you, in the accepted pilot pattern, with your own annotated screenshots taken through the docshots tool."
+    },
+    "tw3": {
+      "label": "Writer 3",
+      "name": "Technical writer 3",
+      "model": "sonnet",
+      "builder": true,
+      "desc": "Technical writer 3: you write the guide pages the plan gives you, in the accepted pilot pattern, with your own annotated screenshots taken through the docshots tool."
+    },
+    "tw4": {
+      "label": "Writer 4",
+      "name": "Technical writer 4",
+      "model": "sonnet",
+      "builder": true,
+      "desc": "Technical writer 4: you write the guide pages the plan gives you, in the accepted pilot pattern, with your own annotated screenshots taken through the docshots tool."
+    },
+    "ux": {
+      "label": "UI/UX",
+      "name": "UI/UX Designer",
+      "model": "sonnet",
+      "desc": "UI/UX reviewer: you check that the pages and images are neat, consistent and easy to scan for a non-technical reader."
+    }
+  },
+  "personas": [
+    {
+      "key": "cashier",
+      "who": "the cashier"
+    },
+    {
+      "key": "manager",
+      "who": "the store manager"
+    },
+    {
+      "key": "stockclerk",
+      "who": "the stock clerk"
+    },
+    {
+      "key": "owner",
+      "who": "the owner"
+    },
+    {
+      "key": "admin",
+      "who": "the client's in-house admin (not an IT professional)"
+    }
+  ],
+  "reader_setting": "at a small retail chain that has just bought Acme POS",
+  "primary_reader": "a cashier with basic English and computer skills",
+  "example_task": "Ring up a sale",
+  "pilot_default": "the cashier ringing up a sale and taking payment",
+  "ceo_extra_reading": "<files listing open defects and planned features>",
+  "control_room": {
+    "title": "Acme POS \u00b7 User guide",
+    "output": "../acme-guide-dashboard.html"
+  }
+}

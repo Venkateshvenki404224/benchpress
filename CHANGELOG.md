@@ -83,6 +83,10 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ### Fixed
 
+- Restored the BenchPress Desk sidebar and its onboarding checklist on Frappe
+  v16 installations that use the Sidebar DocType.
+  ([#419](https://github.com/Venkateshvenki404224/benchpress/pull/419))
+
 - A shared database server row in `Error` no longer breaks every deploy. The
   lookup keyed on a status whitelist, so an `Error` row read as no server at all
   and the insert that followed hit the unique index on `container_name` — the
@@ -100,8 +104,8 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
    every running bench's connection to the cache. Name the service: a bare
    `up -d` also creates the `docker-events` listener, and a second listener
    records every incident twice.
-2. **No `bench migrate` is needed.** This release changes no DocType schema and
-   adds no patch.
+2. **Run `bench migrate`.** It imports the BenchPress Desk sidebar fixture for
+   the current Frappe v16 Sidebar DocType.
 
 ## [0.1.0] - 2026-08-28
 

@@ -1,0 +1,2 @@
+id	timestamp	base	candidate	category	hypothesis	metric	baseline	measurement	tests	review	decision	pr_url	notes
+2026-12-15-deploy-log-scan	2026-12-15T02:19:55+05:30	38e17b09d0a500b359ccf7abf4cc0557dcd605e4		performance	Skipping regex checks for ordinary log output reduces the median deploy-log replay workload time by at least 15%.	deploy-log	25.121739		{}		blocked		Baseline frappe returned fail; expected pass
