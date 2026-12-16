@@ -1,7 +1,7 @@
 {
   "id": "2026-12-16-deploy-log-scan",
   "timestamp": "2026-12-16T09:56:59+05:30",
-  "stage": "planned",
+  "stage": "baselined",
   "base": "d5389f3085bb465807ebb46a3da4baa853901748",
   "plan": {
     "opportunity": "deploy-log-scan",
@@ -32,5 +32,68 @@
   },
   "policy": "103927637ae33216d9bb043aa220c023b7f65cbce42fee1ec795ca9394278e6a",
   "local": false,
-  "contract_sha256": ""
+  "contract_sha256": "",
+  "baseline": {
+    "deploy-log": {
+      "command": [
+        "python",
+        "/workspace/benchpress-autoresearch-live/autoresearch/benchmarks/deploy_log.py",
+        "/workspace/.benchpress-autoresearch-runtime/worktrees/2026-12-16-deploy-log-scan/baseline",
+        "metric"
+      ],
+      "context": {},
+      "exit_code": 0,
+      "status": "pass",
+      "median": 16.303538,
+      "p95": 17.725515,
+      "mad_pct": 1.120824203924326,
+      "samples": [
+        16.162138,
+        16.227976,
+        16.303538,
+        16.538851,
+        16.486272,
+        16.13738,
+        15.948338,
+        15.939134,
+        16.637408,
+        17.725515,
+        16.362988
+      ],
+      "unit": "ms"
+    },
+    "deploy-log-contract": {
+      "command": [
+        "python",
+        "/workspace/benchpress-autoresearch-live/autoresearch/benchmarks/deploy_log.py",
+        "/workspace/.benchpress-autoresearch-runtime/worktrees/2026-12-16-deploy-log-scan/baseline",
+        "check"
+      ],
+      "context": {},
+      "exit_code": 0,
+      "status": "pass"
+    },
+    "frappe": {
+      "command": [
+        "bench",
+        "--site",
+        "bp_ar_log16_baseline",
+        "run-tests",
+        "--app",
+        "benchpress"
+      ],
+      "context": {
+        "db": [
+          3306,
+          "bp_ar_log16_baseline"
+        ],
+        "database_type": "mariadb",
+        "frappe": "314dec450f578db4f4cd1987b152563648b32010",
+        "vpn_management": "76e0da16a9859e7fa9df1f7a96ae4ab992137ec0"
+      },
+      "exit_code": 0,
+      "status": "pass",
+      "test_cases_reported": 1475
+    }
+  }
 }
