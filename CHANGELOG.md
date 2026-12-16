@@ -68,6 +68,9 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ### Changed
 
+- Deploy history parses long logs faster by skipping marker checks on ordinary
+  output lines.
+
 - `version-16` is the trunk. It is the GitHub default branch and carries every
   commit since the v0.1.0 tag; `main` and `develop` have not moved since that
   tag. This supersedes the branch roles stated in 0.1.0 below. Pin an install
