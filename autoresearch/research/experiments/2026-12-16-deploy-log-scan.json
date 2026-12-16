@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-16-deploy-log-scan",
+  "timestamp": "2026-12-16T09:56:59+05:30",
+  "stage": "planned",
+  "base": "d5389f3085bb465807ebb46a3da4baa853901748",
+  "plan": {
+    "opportunity": "deploy-log-scan",
+    "objective": "Reduce the cost of rendering deploy history for long stored logs",
+    "hypothesis": "Skipping regex checks for ordinary log output reduces the median deploy-log replay workload time by at least 15%.",
+    "why": "Deploy and build logs can contain thousands of ordinary lines. Markers are sparse and all begin with three equals signs.",
+    "category": "performance",
+    "risk": "low",
+    "primary": "deploy-log",
+    "mode": "performance",
+    "cache": "Two warm-up batches and eleven measured batches per checkout, in the same Python environment. All fixtures are generated in process.",
+    "scope": [
+      "benchpress/deploy_pipeline.py",
+      "CHANGELOG.md"
+    ],
+    "checks": [
+      "deploy-log",
+      "deploy-log-contract",
+      "frappe"
+    ],
+    "min_improvement_pct": 15,
+    "max_regression_pct": {},
+    "visual": false,
+    "architecture": false,
+    "user_docs": false,
+    "release": false,
+    "retry_evidence": "Bootstrap PR #449 passed the full Server workflow on the current line. Benchbase now has the real compiled Frappe and BenchPress bundle manifest, including bp-landing, and compatible assets for equivalent disposable sites. The previous run ended before candidate evaluation."
+  },
+  "policy": "103927637ae33216d9bb043aa220c023b7f65cbce42fee1ec795ca9394278e6a",
+  "local": false,
+  "contract_sha256": ""
+}
