@@ -1,7 +1,7 @@
 {
   "id": "2026-12-16-deploy-log-scan",
   "timestamp": "2026-12-16T09:56:59+05:30",
-  "stage": "baselined",
+  "stage": "accepted",
   "base": "d5389f3085bb465807ebb46a3da4baa853901748",
   "plan": {
     "opportunity": "deploy-log-scan",
@@ -95,5 +95,87 @@
       "status": "pass",
       "test_cases_reported": 1475
     }
-  }
+  },
+  "candidate_sha": "72a8f4932acd169d7e5edc86c57970b6da35e639",
+  "changed_files": [
+    "CHANGELOG.md",
+    "benchpress/deploy_pipeline.py"
+  ],
+  "candidate": {
+    "deploy-log": {
+      "command": [
+        "python",
+        "/workspace/benchpress-autoresearch-live/autoresearch/benchmarks/deploy_log.py",
+        "/workspace/.benchpress-autoresearch-runtime/worktrees/2026-12-16-deploy-log-scan/candidate",
+        "metric"
+      ],
+      "context": {},
+      "exit_code": 0,
+      "status": "pass",
+      "median": 4.163656,
+      "p95": 4.414781,
+      "mad_pct": 4.368540532647276,
+      "samples": [
+        3.964008,
+        3.987663,
+        3.960983,
+        3.956145,
+        4.020622,
+        4.241943,
+        4.163656,
+        4.295133,
+        4.390425,
+        4.345547,
+        4.414781
+      ],
+      "unit": "ms"
+    },
+    "deploy-log-contract": {
+      "command": [
+        "python",
+        "/workspace/benchpress-autoresearch-live/autoresearch/benchmarks/deploy_log.py",
+        "/workspace/.benchpress-autoresearch-runtime/worktrees/2026-12-16-deploy-log-scan/candidate",
+        "check"
+      ],
+      "context": {},
+      "exit_code": 0,
+      "status": "pass"
+    },
+    "frappe": {
+      "command": [
+        "bench",
+        "--site",
+        "bp_ar_log16_candidate",
+        "run-tests",
+        "--app",
+        "benchpress"
+      ],
+      "context": {
+        "db": [
+          3306,
+          "bp_ar_log16_candidate"
+        ],
+        "database_type": "mariadb",
+        "frappe": "314dec450f578db4f4cd1987b152563648b32010",
+        "vpn_management": "76e0da16a9859e7fa9df1f7a96ae4ab992137ec0"
+      },
+      "exit_code": 0,
+      "status": "pass",
+      "test_cases_reported": 1475
+    }
+  },
+  "review": {
+    "sha": "72a8f4932acd169d7e5edc86c57970b6da35e639",
+    "verdict": "APPROVE",
+    "summary": "Median replay improved 74.5% from 16.304 ms to 4.164 ms. The frozen log contract and full Frappe app suite passed in both environments.",
+    "implementer": "Inspected deploy_pipeline.scan_log and its run_history and lab_detail callers. The candidate keeps last_line assignment before the new prefix check and preserves the existing marker parsing order.",
+    "tester": "The frozen deploy-log contract passed. The full BenchPress Frappe suite passed and reported 1,475 cases per arm. An additional 1,019 seeded synthetic inputs produced identical LogScan records, including whitespace, malformed markers, legacy logs and mixed line endings.",
+    "frappe_reviewer": "Local Frappe review approved the two-line guard in benchpress/deploy_pipeline.py. All three marker patterns begin with === after stripping, so the guard preserves the API shape, parser precedence, and last nonempty line. Pre-commit passed on the candidate.",
+    "skills": "Shipcraft Frappe implementer, tester and reviewer roles, followed by raise-pr",
+    "lesson": "Both isolated benches can run the full suite with matching Frappe and VPN app revisions and the same compiled assets. A prefix check is effective on workloads dominated by ordinary deployment output.",
+    "next_opportunity": "Review the experiment pull request through the GitHub CI and independent approval gates."
+  },
+  "reason": "Median replay improved 74.5% from 16.304 ms to 4.164 ms. The frozen log contract and full Frappe app suite passed in both environments.",
+  "lesson": "Both isolated benches can run the full suite with matching Frappe and VPN app revisions and the same compiled assets. A prefix check is effective on workloads dominated by ordinary deployment output.",
+  "decided_at": "2026-12-16T10:01:49+05:30"
 }
