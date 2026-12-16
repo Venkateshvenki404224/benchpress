@@ -182,9 +182,38 @@
     "number": 450,
     "url": "https://github.com/Venkateshvenki404224/benchpress/pull/450",
     "status": "open",
-    "checks": [],
+    "checks": [
+      {
+        "name": "AutoResearch engine",
+        "result": "SUCCESS"
+      },
+      {
+        "name": "Detect Changes",
+        "result": "SUCCESS"
+      },
+      {
+        "name": "Frappe Linter",
+        "result": "SUCCESS"
+      },
+      {
+        "name": "Docs",
+        "result": "SUCCESS"
+      },
+      {
+        "name": "Vulnerable Dependency Check",
+        "result": "SUCCESS"
+      },
+      {
+        "name": "Server",
+        "result": "SUCCESS"
+      },
+      {
+        "name": "Frontend",
+        "result": "SKIPPED"
+      }
+    ],
     "merge_commit": null,
     "auto_merge": false
   },
-  "shipping_updated_at": "2026-12-16T10:02:01+05:30"
+  "shipping_updated_at": "2026-12-16T10:08:43+05:30"
 }
