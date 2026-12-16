@@ -177,5 +177,14 @@
   },
   "reason": "Median replay improved 74.5% from 16.304 ms to 4.164 ms. The frozen log contract and full Frappe app suite passed in both environments.",
   "lesson": "Both isolated benches can run the full suite with matching Frappe and VPN app revisions and the same compiled assets. A prefix check is effective on workloads dominated by ordinary deployment output.",
-  "decided_at": "2026-12-16T10:01:49+05:30"
+  "decided_at": "2026-12-16T10:01:49+05:30",
+  "shipping": {
+    "number": 450,
+    "url": "https://github.com/Venkateshvenki404224/benchpress/pull/450",
+    "status": "open",
+    "checks": [],
+    "merge_commit": null,
+    "auto_merge": false
+  },
+  "shipping_updated_at": "2026-12-16T10:02:01+05:30"
 }
