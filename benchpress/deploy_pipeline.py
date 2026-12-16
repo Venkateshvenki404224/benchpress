@@ -120,6 +120,8 @@ def scan_log(message: str) -> LogScan:
 		if not line:
 			continue
 		last_line = line
+		if not line.startswith("==="):
+			continue
 		failed = FAILED_MARKER.match(line)
 		if failed:
 			failure = failed.group(1)
